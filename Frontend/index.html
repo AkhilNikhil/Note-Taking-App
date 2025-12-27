@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Notes App</title>
+</head>
+<body>
+  <h1>Notes App</h1>
+  <input id="title" placeholder="Title">
+  <input id="content" placeholder="Content">
+  <button onclick="addNote()">Add Note</button>
+  <ul id="notes"></ul>
+
+  <script>
+    const backendUrl = 'http://localhost:4000'; // inside Docker will use docker network
+
+    async function fetchNotes() {
+      const res = await fetch(`${backendUrl}/api/notes`);
+      const notes = await res.json();
+      const ul = document.getElementById('notes');
+      ul.innerHTML = '';
+      notes.forEach(n => {
+        const li = document.createElement('li');
+        li.textContent = `${n.title}: ${n.content}`;
+        ul.appendChild(li);
+      });
+    }
+
+    async function addNote() {
+      const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+      await fetch(`${backendUrl}/api/notes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content })
+      });
+      fetchNotes();
+      document.getElementById('title').value = '';
+      document.getElementById('content').value = '';
+    }
+
+    fetchNotes();
+  </script>
+</body>
+</html>
